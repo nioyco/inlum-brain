@@ -4,3 +4,4 @@
 .obsidian/workspace-mobile.json
 *.env
 logs/
+__pycache__/

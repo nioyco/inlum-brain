@@ -1,3 +1,5 @@
+> **Remplacée par [`PROPOSITION_ORGANISATION_v4.md`](PROPOSITION_ORGANISATION_v4.md)** (9 déc. 2026) : départ sur Kinect v2 / Azure, compatibilité du format Redis kinbim, relais GitHub. Ce fichier reste pour historique.
+
 # Proposition d'organisation du projet — `kinect-metal` *(change le nom si tu veux ;))*
 
 **Démarrage, architecture cible, stratégie IA & workflow local**  
