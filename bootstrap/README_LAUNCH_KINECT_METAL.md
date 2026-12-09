@@ -6,41 +6,21 @@ This guide enables your associate (host Mac with cameras attached) and you (remo
 
 ## 1. Quick Start on Host Mac (Associate's MacBook)
 
-Clone this brain repository directly into `~/work/inlum/brain` (avoid `~/Documents` to prevent macOS `sshd` Full Disk Access blocks):
+Clone this brain repository into `~/work/inlum/brain` (avoid `~/Documents` to prevent macOS `sshd` Full Disk Access blocks) and run **one unified command**:
 
 ```bash
 mkdir -p ~/work/inlum
 git clone https://github.com/nioyco/inlum-brain.git ~/work/inlum/brain
-
-# 1. Audit & install base multi-agent toolchain (Homebrew, git, gh, uv, tmux, tailscale, claude, graphify, obsidian)
-bash ~/work/inlum/brain/bootstrap/bootstrap_host.sh --check-only
-bash ~/work/inlum/brain/bootstrap/bootstrap_host.sh --install --root "$HOME/work/inlum" --project kinect-metal
-
-# 2. Audit & install kinect-metal deps (Rust, cmake, libusb, jpeg-turbo, redis) and scaffold Cargo workspace
-bash ~/work/inlum/brain/bootstrap/bootstrap_kinect_metal.sh --check-only
-bash ~/work/inlum/brain/bootstrap/bootstrap_kinect_metal.sh --install-deps --root "$HOME/work/inlum" --project kinect-metal
-
-# 3. Ensure Apple Metal Toolchain is installed (required on Xcode 26 / macOS 26+)
-xcodebuild -downloadComponent MetalToolchain
-
-# 4. Start local Redis (optional: enable `unixsocket /tmp/redis.sock` in /opt/homebrew/etc/redis.conf)
-brew services start redis
-
-# 5. Pre-flight proof (Cargo test + real Metal shader compile + Redis + SSH/Tailscale)
-bash ~/work/inlum/brain/bootstrap/verify_setup.sh --root "$HOME/work/inlum" --project kinect-metal
+bash ~/work/inlum/brain/bootstrap/setup_all.sh
 ```
 
-Once `verify_setup.sh` reports `0 failed`, create the initial project commit and isolated worktrees:
+`setup_all.sh` automatically:
+1. Audits all installed vs missing tools (base toolchain + Rust/Metal/USB/Redis/Remote).
+2. Asks **one confirmation `[y/N]`** before installing only what is missing.
+3. Downloads `MetalToolchain` if needed, starts Redis, scaffolds `~/work/inlum/repos/kinect-metal` and the 4 isolated worktrees (`wt-cto`, `wt-antigravity`, `wt-codex`, `wt-human-remote`).
+4. Runs `verify_setup.sh` (real `cargo test` + real Metal shader compile + Redis ping + SSH/Tailscale check) and reports `[READY]`.
 
-```bash
-git -C ~/work/inlum/repos/kinect-metal add .
-git -C ~/work/inlum/repos/kinect-metal commit -m "chore: init kinect-metal workspace"
-
-git -C ~/work/inlum/repos/kinect-metal worktree add ~/work/inlum/worktrees/wt-cto -b agent/cto-init
-git -C ~/work/inlum/repos/kinect-metal worktree add ~/work/inlum/worktrees/wt-antigravity -b agent/antigravity-init
-git -C ~/work/inlum/repos/kinect-metal worktree add ~/work/inlum/worktrees/wt-codex -b agent/codex-init
-git -C ~/work/inlum/repos/kinect-metal worktree add ~/work/inlum/worktrees/wt-human-remote -b dev/remote-init
-```
+*(To inspect without making any changes first: `bash ~/work/inlum/brain/bootstrap/setup_all.sh --check-only`.)*
 
 Add your OpenRouter key for surgical Fable 5.2 passes in `~/.config/inlum/secrets.env` (`chmod 600`):
 ```bash
