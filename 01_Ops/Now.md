@@ -1,8 +1,13 @@
-# Now — Current Session State
+# Now — État courant du projet
 
-> Maintained exclusively by the CTO (Claude Code).
+> Fichier vivant : éditable à la main dans Obsidian ou par Antigravity / Claude.
 
-- **Active Project:** `kinect-metal`
-- **Current Milestone:** Phase 0 — Setup verification and core contracts
-- **Active Tasks:** `T-001`, `T-002`, `T-003`, `T-004`
-- **Blockers:** Run `verify_setup.sh` on host Mac before dispatching agents.
+- **Projet actif :** `kinect-metal` *(nom librement modifiable)*
+- **Étape courante :** Lancement — Validation des 2 arbitrages (`CR-001` format Redis, `CR-002` stratégie openFrameworks + GVDB/Metal) & exécution du socle `T-001` → `T-004`
+- **Matériel disponible dès maintenant :** Azure Kinect DK + Kinect v2 *(Orbbec Femto Mega PoE à venir)*
+- **Fichiers de suivi actifs :**
+  - Journal terrain : `01_Ops/DEV_LOG.md`
+  - Ajustements / pivots : `01_Ops/CHANGE_REQUESTS.md`
+  - Modèle de rapport de dev : `01_Ops/reports/TEMPLATE_RAPPORT_DEV.md`
+  - Sources techniques enrichies : `03_Architecture/SOURCES_TECHNIQUES.md`
+- **Prochaine action :** Lancer `setup_all.sh` sur le Mac cible, confirmer `[READY]`, puis démarrer `T-001` à `T-004`.

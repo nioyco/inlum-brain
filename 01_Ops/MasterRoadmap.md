@@ -1,25 +1,37 @@
-# Master Roadmap — kinect-metal
+# Master Roadmap — `kinect-metal` *(vivante & ajustable librement)*
 
-> Maintained exclusively by the CTO (Claude Code).
+> **Note de flexibilité :** Aucune durée ni date n'est figée. Le développeur principal peut réordonner, fusionner ou modifier n'importe quel lot ou ticket directement ici ou via `01_Ops/CHANGE_REQUESTS.md`.
 
-## Phase 0 — Core Contracts, Metal Pipeline & Redis Bench
-- [ ] T-001: Freeze `ARCHITECTURE.md` contracts and `cam-core` types
-- [ ] T-002: Implement `RayLut` (BrownConrady6KT + LegacyRadial3) and TOML extrinsics
-- [ ] T-003: Implement `cam-metal` (`objc2-metal` unproject + compaction + triple buffering)
-- [ ] T-004: Implement `cam-redis` (Unix socket, `i16_mm`, `SET+PUB` / `XADD MAXLEN`) + `cam-replay`
+---
 
-## Phase 1 — Orbbec Femto Mega (PoE) End-to-End
-- [ ] T-101: Spike `backend-orbbec` C FFI (`OrbbecSDK v2`), PoE discovery, depth capture
-- [ ] T-102: 1 GbE bandwidth profiles (depth-only / MJPG + HW D2C) + `.krec` capture
-- [ ] T-103: Multi-camera 8-pin GPIO sync + ChArUco/ICP world registration
+## PARTIE 1 — Socle d'acquisition, déport Mac Studio & fusion volumétrique (VVDB / GVDB)
 
-## Phase 2 — Kinect v2 (USB 3.0 Isochronous + Metal ToF)
-- [ ] T-201: Spike USB 3 isochronous (`libusb1-sys` 4x128 vs IOKit) + build `libfreenect2` oracle
-- [ ] T-202: Capture Kinect v2 raw `.krec` dataset + oracle reference outputs
-- [ ] T-203: Port `libfreenect2` ToF CPU pipeline to Rust (`D-CPU`)
-- [ ] T-204: Port `libfreenect2` OpenCL kernels to Metal MSL (`D-GPU`)
+### Lot 1A — Socle commun & contrat Redis (Lancement)
+- [ ] `T-001` : Figer `ARCHITECTURE.md` + format binaire Redis (`i16_mm` vs `f32`, cf. `CR-001`) et types `cam-core`
+- [ ] `T-002` : Implémenter `RayLut` (Brown-Conrady 6KT / Wide FoV + LegacyRadial3) et extrinsèques TOML
+- [ ] `T-003` : Implémenter `cam-metal` (`objc2-metal` unproject + compaction + triple buffering `Shared`)
+- [ ] `T-004` : Implémenter `cam-redis` (Unix socket `/tmp/redis.sock`, `SET+PUB` / `XADD MAXLEN`) + `cam-replay`
 
-## Phase 3 — Azure Kinect DK (Native macOS, Capped Budget)
-- [ ] T-301: Mini-spike transport (`fcjr/dk-link` / k4a MIT) + raw frames + 492 KB NVRAM dump
-- [ ] T-302: Port `jncronin/no-de` to Rust CPU + Metal (R0) and measure physical RMS
-- [ ] T-303: Go/No-Go decision for RE firewall lane (specs only on Opus) + R1 precision
+### Lot 1B — Caméras disponibles immédiatement (Azure Kinect & Kinect v2)
+- [ ] `T-101B` : **Azure Kinect DK** — Voie rapide Edge-Bridge réseau (depth officielle → Mac) ou spike natif `fcjr/dk-link` + `jncronin/no-de`
+- [ ] `T-201` : **Kinect v2** — Spike USB 3 isochrone (`libusb1-sys` 4×128 vs IOKit) + oracle `libfreenect2` (`-DENABLE_VIDEOTOOLBOX=OFF`) + portage Metal
+
+### Lot 1C — Arrivée Orbbec Femto Mega (PoE Gigabit)
+- [ ] `T-101` : Backend `OrbbecSDK v2` (`orbbec-sdk-rs` / C FFI `libobsensor`), découverte PoE, ring buffer FPS, test `CoordinateTransformHelper` (Wide FoV)
+- [ ] `T-102` : Profils bande passante 1 GbE (depth-only / MJPG + HW D2C) & test rapide `ofxOrbbec` v0.12 si pertinent
+
+### Lot 1D — Framework Apple Silicon & fusion VVDB / GVDB
+- [ ] `T-150` : Arbitrage `CR-002` : projet **openFrameworks 0.12 arm64** lecteur Redis (`redis-plus-plus` dans `ofThread`) + bridge `.mm`/`.metal` pour les kernels volumétriques (portage GVDB / NanoVDB sur mémoire unifiée Apple Silicon)
+
+---
+
+## PARTIE 2 — Calibration initiale & Zone d'interaction
+
+- [ ] `T-250` : **Calibration initiale multi-caméras** — Cible commune (ChArUco / AprilTag) + raffinement ICP (Open3D / Uni Bremen / `k4a-calibration`), export matrices `4×4` TOML/JSON + sync GPIO 8 broches Orbbec (1 maître / 8 esclaves)
+- [ ] `T-260` : **Zone d'interaction** — Trackpad virtuel longitudinal adapté à un espace **CARRÉ / RECTANGLE**, projeté depuis la VDB dans le repère monde calibré
+
+---
+
+## PARTIE 3 — Gestion des zones dynamiques *(prochaine phase de développement)*
+
+- [ ] `T-350` : Définition, redimensionnement et suivi à chaud de zones d'interaction dynamiques au-dessus de la VDB (sans toucher aux drivers ni à la calibration)
