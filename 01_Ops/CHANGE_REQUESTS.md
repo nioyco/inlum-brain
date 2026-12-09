@@ -20,6 +20,24 @@
   - Option B : Hybride transitoire (garder la machine CUDA actuelle en consommateur temporaire pendant qu'on valide le flux Redis multi-caméras, puis basculer sur Mac Studio).
 - **Décision retenue :** *(à compléter ensemble)*
 
+### CR-003 — Démarrer sur Kinect v2 / Azure (pas d'Orbbec pour l'instant)
+- **Statut :** `Validé` (bob, 9 déc. 2026)
+- **Impact :** Partie 1 / Architecture
+- **Constat terrain :** les Femto Mega ne sont pas encore livrées ; le parc disponible est Kinect v2 + Azure.
+- **Changement souhaité :** première chaîne réelle = Kinect v2 via `libfreenect2` natif (FFI) → Redis, portage Rust/Metal ensuite avec `libfreenect2` en oracle. Azure : spike transport + calibration seulement. Orbbec à réception.
+
+### CR-004 — Compatibilité avec le format Redis actuel de kinbim (v1)
+- **Statut :** `Proposé`
+- **Impact :** Architecture
+- **Constat terrain :** kinbim lit déjà `latest:` / `second:` / `validPts:` / `validContent:` ; le format v2 prévu (`cloud:<cam>:latest`, xyz monde) casserait toutes les productions.
+- **Changement souhaité :** le démon publie v1 (crate `cam-legacy`) et v2 côte à côte ; la pose monde reste côté consommateur en v1.
+
+### CR-005 — Dépôt de code privé sur GitHub + relais entre machines
+- **Statut :** `Proposé`
+- **Impact :** Organisation
+- **Constat terrain :** `setup_all.sh` crée `repos/kinect-metal` en local seulement ; le suivi à distance dépend d'un accès SSH au Mac hôte. `inlum-brain` est public.
+- **Changement souhaité :** dépôt privé `kinect-metal` sur GitHub, une PR par ticket, CI ; `setup_all.sh` clone le dépôt s'il existe ; passer `inlum-brain` en privé ou n'y laisser aucune donnée de production.
+
 ---
 
 ## Modèle pour ajouter un ajustement

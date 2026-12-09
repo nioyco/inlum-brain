@@ -81,6 +81,15 @@ echo ""
 echo "======================================================================"
 echo " STEP 3/4 — INSTALLING MISSING TOOLS & PREPARING WORKSPACE"
 echo "======================================================================"
+# If the code repo already exists on GitHub (CR-005), clone it instead of starting from an empty local repo.
+# Override the remote with INLUM_CODE_REMOTE=<owner>/<repo>; scaffolding below never overwrites existing files.
+CODE_REMOTE="${INLUM_CODE_REMOTE:-nioyco/$PROJECT_NAME}"
+if [ ! -d "$WORKSPACE_ROOT/repos/$PROJECT_NAME/.git" ] && command -v gh >/dev/null 2>&1 \
+   && gh repo view "$CODE_REMOTE" >/dev/null 2>&1; then
+  echo "[GIT] Cloning existing code repo $CODE_REMOTE..."
+  mkdir -p "$WORKSPACE_ROOT/repos"
+  gh repo clone "$CODE_REMOTE" "$WORKSPACE_ROOT/repos/$PROJECT_NAME" || echo "[WARN] Clone failed; a local repo will be created instead."
+fi
 bash "$SCRIPT_DIR/bootstrap_host.sh" --install -y --root "$WORKSPACE_ROOT" --project "$PROJECT_NAME"
 bash "$SCRIPT_DIR/bootstrap_kinect_metal.sh" --install-deps --root "$WORKSPACE_ROOT" --project "$PROJECT_NAME"
 
